@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ODONTO-DIGITAL GO — Google AI Studio para Odontólogos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Exo+2:ital,wght@0,300;0,400;0,600;0,800;1,300;1,800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --black:   #2a2a2a;
+  --black2:  #323232;
+  --panel:   #3a3a3a;
+  --panel2:  #424242;
+  --border:  rgba(255,107,35,0.18);
+  --border2: rgba(255,107,35,0.38);
+  --orange:  #ff6b23;
+  --orange2: #ffaa70;
+  --white:   #ffffff;
+  --text:    #ffffff;
+  --text2:   #d4c4b8;
+  --muted:   #8a7a70;
+  --code:    #e8c9a8;
+  --radius:  16px;
+  --shadow:  0 4px 28px rgba(0,0,0,0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--black);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  pointer-events: none; z-index: 1000;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative; min-height: 500px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 40px 56px; overflow: hidden; background: var(--black2);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,107,35,0.1) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,107,35,0.1) 1px,transparent 1px);
+  background-size: 52px 52px;
+  animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove { from{background-position:0 0} to{background-position:52px 52px} }
+
+.hero-glow1 {
+  position: absolute; width: 700px; height: 700px; border-radius: 50%;
+  background: radial-gradient(circle,rgba(255,107,35,0.14) 0%,transparent 65%);
+  top: -300px; left: -150px; pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute; width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle,rgba(255,170,112,0.1) 0%,transparent 65%);
+  bottom: -200px; right: -100px; pointer-events: none;
+}
+.hero-watermark {
+  position: absolute; right: 4%; top: 50%; transform: translateY(-50%);
+  font-size: 220px; opacity: 0.04; user-select: none; pointer-events: none; filter: blur(1px);
+}
+.hero-content { position: relative; max-width: 900px; margin: 0 auto; width: 100%; }
+
+.brand-logo {
+  display: inline-flex; align-items: center; margin-bottom: 30px; position: relative;
+}
+.brand-logo::after {
+  content: ''; position: absolute; bottom: -6px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,#ff6b23,transparent);
+}
+.b-odonto  { font-family:'Black Ops One',sans-serif; font-size:22px; color:#ff6b23; text-shadow:0 0 20px rgba(255,107,35,0.6); }
+.b-sep     { font-family:'Black Ops One',sans-serif; font-size:22px; color:#8a7a70; margin:0 2px; }
+.b-digital { font-family:'Black Ops One',sans-serif; font-size:22px; color:#fff; text-shadow:0 0 16px rgba(255,255,255,0.25); }
+.b-go      { font-family:'Black Ops One',sans-serif; font-size:22px; color:#ffaa70; text-shadow:0 0 16px rgba(255,170,112,0.5); margin-left:5px; }
+
+.hero h1 {
+  font-family:'Exo 2',sans-serif; font-size:clamp(26px,5.5vw,50px);
+  font-weight:800; font-style:italic; line-height:1.07;
+  text-transform:uppercase; letter-spacing:-0.5px; margin-bottom:18px;
+}
+.hero h1 .o { color:#ff6b23; }
+.hero h1 .w { color:#ffffff; }
+
+.hero-sub { font-size:16px; color:var(--text2); font-weight:300; max-width:560px; margin-bottom:34px; line-height:1.7; }
+
+.hero-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.htag {
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--border2); border-radius:6px;
+  padding:6px 14px; font-size:12px; font-weight:600;
+  color:var(--orange); background:rgba(255,107,35,0.08);
+  letter-spacing:0.5px; text-transform:uppercase;
+}
+.cursor {
+  display:inline-block; width:3px; height:1em; background:#ff6b23;
+  margin-left:4px; vertical-align:text-bottom;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink { 50%{opacity:0} }
+
+/* ── LAYOUT ── */
+.wrap { max-width:940px; margin:0 auto; padding:0 24px; }
+
+.sec { padding:52px 0 8px; }
+.sec-label {
+  font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+  color:var(--orange); letter-spacing:2px; text-transform:uppercase;
+  margin-bottom:10px; display:flex; align-items:center; gap:8px;
+}
+.sec-label::before { content:''; display:inline-block; width:16px; height:2px; background:var(--orange); }
+.sec-title { font-family:'Exo 2',sans-serif; font-size:26px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+.sec-desc { color:var(--text2); font-size:14px; margin-bottom:30px; }
+
+/* ── QUÉ ES ── */
+.intro-card {
+  background:var(--panel); border:1px solid var(--border);
+  border-left:3px solid var(--orange);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:28px 32px; margin-bottom:28px; position:relative; overflow:hidden;
+}
+.intro-card::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 0% 50%,rgba(255,107,35,0.07) 0%,transparent 60%);
+  pointer-events:none;
+}
+.intro-card h3 {
+  font-size:15px; font-weight:800; text-transform:uppercase;
+  color:var(--orange); margin-bottom:12px; font-family:'Exo 2',sans-serif; letter-spacing:0.5px;
+}
+.intro-card p { font-size:14px; color:var(--text2); line-height:1.7; font-weight:300; margin-bottom:10px; }
+.intro-card p:last-child { margin-bottom:0; }
+.intro-card strong { color:var(--white); font-weight:700; }
+
+/* STEPS */
+.steps-row {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0 0;
+}
+@media(max-width:540px){ .steps-row{ grid-template-columns:1fr; } }
+.step-box {
+  background:var(--panel2); border:1px solid var(--border);
+  border-radius:10px; padding:16px;
+  transition:border-color 0.2s;
+}
+.step-box:hover { border-color:var(--orange); }
+.step-box .sn {
+  font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+  color:var(--orange); letter-spacing:2px; text-transform:uppercase; margin-bottom:6px;
+}
+.step-box h4 { font-size:14px; font-weight:700; color:var(--white); margin-bottom:4px; }
+.step-box p  { font-size:12px; color:var(--text2); line-height:1.4; font-weight:300; }
+
+/* ── APP CARDS ── */
+.app-card {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:var(--radius); margin-bottom:24px; overflow:hidden;
+  position:relative; transition:border-color 0.25s; box-shadow:var(--shadow);
+}
+.app-card:hover { border-color:var(--border2); }
+.app-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,#ff6b23,#ffaa70,transparent);
+}
+
+.app-header {
+  padding:22px 28px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:flex-start; gap:16px;
+}
+.app-num {
+  font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+  color:var(--orange); background:rgba(255,107,35,0.1);
+  border:1px solid var(--border2); border-radius:6px;
+  padding:4px 9px; white-space:nowrap; margin-top:3px; flex-shrink:0;
+}
+.app-meta { flex:1; }
+.app-name { font-size:18px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; color:var(--white); }
+.app-sub  { font-size:13px; color:var(--text2); font-weight:300; line-height:1.5; }
+
+.app-body { padding:22px 28px; }
+
+/* CASO */
+.caso {
+  background:var(--panel2); border:1px solid var(--border);
+  border-left:3px solid var(--orange);
+  border-radius:0 10px 10px 0; padding:16px 20px; margin-bottom:18px;
+}
+.caso-badge {
+  font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700;
+  letter-spacing:2px; color:var(--orange); text-transform:uppercase;
+  margin-bottom:7px; display:flex; align-items:center; gap:5px;
+}
+.caso-badge::before { content:'▶'; font-size:7px; }
+.caso-text { font-size:14px; color:var(--text2); line-height:1.65; font-weight:300; }
+.caso-text strong { color:var(--white); font-weight:700; }
+
+/* PROMPT */
+.prompt-wrap { border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:18px; }
+.prompt-bar {
+  background:var(--panel2); border-bottom:1px solid var(--border);
+  padding:9px 16px; display:flex; justify-content:space-between; align-items:center;
+}
+.prompt-bar-label {
+  font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500;
+  color:var(--orange); letter-spacing:1px; text-transform:uppercase;
+}
+.copy-btn {
+  font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+  background:transparent; border:1px solid var(--border2); border-radius:5px;
+  padding:4px 12px; cursor:pointer; color:var(--orange);
+  letter-spacing:1px; text-transform:uppercase; transition:all 0.18s;
+}
+.copy-btn:hover { background:var(--orange); color:var(--black); border-color:var(--orange); }
+.copy-btn.done  { background:var(--orange); color:var(--black); border-color:var(--orange); }
+
+.prompt-code {
+  padding:16px 20px; font-family:'JetBrains Mono',monospace;
+  font-size:12px; line-height:1.75; color:var(--code);
+  white-space:pre-wrap; background:var(--black2);
+}
+
+/* FLUJO */
+.flujo {
+  background:var(--panel2); border:1px solid var(--border);
+  border-radius:10px; padding:14px 20px; margin-bottom:18px;
+}
+.flujo-label {
+  font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+  color:var(--orange2); letter-spacing:1.5px; text-transform:uppercase;
+  margin-bottom:10px; display:flex; align-items:center; gap:6px;
+}
+.flujo-label::before { content:'//'; opacity:0.5; }
+.flujo-steps { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.flujo-step {
+  background:var(--black2); border:1px solid var(--border); border-radius:6px;
+  padding:5px 12px; font-size:12px; font-weight:600; color:var(--text);
+}
+.flujo-arrow { color:var(--orange); font-size:12px; font-weight:700; }
+
+/* DATO */
+.dato {
+  border:1px solid rgba(255,170,112,0.25); background:rgba(255,170,112,0.07);
+  border-radius:8px; padding:12px 16px; font-size:13px; color:var(--text2); line-height:1.6;
+}
+.dato strong { color:var(--orange2); }
+
+/* ── WORKFLOW ── */
+.workflow-section {
+  background:var(--panel); border:1px solid var(--border2);
+  border-radius:var(--radius); padding:34px 30px; margin:14px 0 48px;
+  position:relative; overflow:hidden;
+}
+.workflow-section::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 0% 0%,rgba(255,107,35,0.1) 0%,transparent 55%),
+             radial-gradient(ellipse at 100% 100%,rgba(255,170,112,0.07) 0%,transparent 55%);
+  pointer-events:none;
+}
+.wf { position:relative; }
+.wf-eyebrow {
+  font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2px;
+  color:var(--orange); text-transform:uppercase; margin-bottom:8px;
+  display:flex; align-items:center; gap:8px;
+}
+.wf-eyebrow::before { content:'//'; }
+.wf-title { font-family:'Exo 2',sans-serif; font-size:22px; font-weight:800; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.5px; }
+.wf-sub   { font-size:13px; color:var(--text2); margin-bottom:26px; font-weight:300; }
+
+.wf-steps {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+  gap:10px; margin-bottom:20px;
+}
+.wf-step {
+  background:var(--black2); border:1px solid var(--border);
+  border-radius:10px; padding:16px; transition:border-color 0.2s;
+}
+.wf-step:hover { border-color:var(--orange); }
+.wf-step-num  { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+.wf-step-tool { font-size:13px; font-weight:700; color:var(--orange); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.3px; }
+.wf-step-desc { font-size:12px; color:var(--text2); line-height:1.4; font-weight:300; }
+
+.wf-result {
+  background:rgba(255,107,35,0.1); border:1px solid rgba(255,107,35,0.3);
+  border-radius:8px; padding:14px 18px; font-size:14px; font-weight:600;
+  color:var(--orange); display:flex; align-items:center; gap:10px;
+}
+.wf-result::before { content:'✓'; font-size:16px; }
+
+/* LIMITACIONES */
+.limits-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:10px; margin-bottom:48px;
+}
+.limit-card {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:12px; padding:16px 18px;
+}
+.limit-card .icon { font-size:20px; margin-bottom:8px; }
+.limit-card h4 { font-size:13px; font-weight:700; color:var(--orange2); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:5px; }
+.limit-card p  { font-size:13px; color:var(--text2); line-height:1.5; font-weight:300; }
+
+/* FOOTER */
+footer { border-top:1px solid var(--border); padding:30px 24px; text-align:center; background:var(--black2); }
+footer p { font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; letter-spacing:0.5px; }
+
+/* ANIM */
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.hero-content > * { animation:fadeUp 0.55s ease both; }
+.hero-content > *:nth-child(1){animation-delay:0.08s}
+.hero-content > *:nth-child(2){animation-delay:0.18s}
+.hero-content > *:nth-child(3){animation-delay:0.28s}
+.hero-content > *:nth-child(4){animation-delay:0.38s}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow1"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-watermark">⚙️</div>
+  <div class="hero-content">
+    <div class="brand-logo">
+      <span class="b-odonto">ODONTO</span><span class="b-sep">-</span>
+      <span class="b-digital">DIGITAL</span><span class="b-sep"> </span><span class="b-go">GO</span>
+    </div>
+    <h1>
+      Google AI Studio<br>
+      <span class="o">Construí Mini-Apps</span><br>
+      <span class="w">Para Tu Consultorio</span><span class="cursor"></span>
+    </h1>
+    <p class="hero-sub">La plataforma de Google donde cualquier odontólogo puede crear herramientas reales — sin programar, con Gemini Pro, sin pagar. Triaje automático, generadores de consentimientos, analizadores de RX: construídos por vos, para vos.</p>
+    <div class="hero-tags">
+      <span class="htag">🧩 Sin código</span>
+      <span class="htag">⚙️ Gemini Pro</span>
+      <span class="htag">♻️ Reutilizable</span>
+      <span class="htag">🦷 Hecho para odontología</span>
+      <span class="htag">100% Gratis</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- QUÉ ES -->
+  <div class="sec">
+    <div class="sec-label">Fundamentos ODG</div>
+    <h2 class="sec-title">¿Qué es Google AI Studio?</h2>
+    <p class="sec-desc">No es un chat. Es una fábrica de herramientas. La diferencia es enorme.</p>
+
+    <div class="intro-card">
+      <h3>// La diferencia que importa para el odontólogo</h3>
+      <p>ChatGPT te responde una vez. Google AI Studio <strong>te construye una herramienta que podés usar cientos de veces</strong> — con botones, formularios y flujos listos.</p>
+      <p>En vez de escribir el mismo prompt cada semana para generar consentimientos, armás la app una sola vez y tu recepcionista la usa sin saber nada de IA. <strong>Eso es lo que cambia el consultorio.</strong></p>
+
+      <div class="steps-row">
+        <div class="step-box">
+          <div class="sn">PASO 01</div>
+          <h4>Describís lo que necesitás</h4>
+          <p>"Quiero una app que genere consentimientos informados según el tratamiento"</p>
+        </div>
+        <div class="step-box">
+          <div class="sn">PASO 02</div>
+          <h4>AI Studio construye la app</h4>
+          <p>Con formularios, botones y flujos listos. Sin que vos escribas código.</p>
+        </div>
+        <div class="step-box">
+          <div class="sn">PASO 03</div>
+          <h4>Ajustás y guardás</h4>
+          <p>Refinás los inputs y la usás todas las semanas. El trabajo es de una sola vez.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dato">
+      <strong>// CLAVE ODG:</strong> AI Studio usa "workflows" internos — primero piensa, estructura y planifica antes de ejecutar. Por eso los resultados son más sólidos que un simple prompt. Para tareas clínicas repetitivas, esto marca la diferencia.
+    </div>
+  </div>
+
+  <!-- APPS -->
+  <div class="sec">
+    <div class="sec-label">7 mini-apps clínicas</div>
+    <h2 class="sec-title">Apps reales para el consultorio</h2>
+    <p class="sec-desc">Cada app con su caso clínico, el prompt exacto para construirla y el flujo de uso.</p>
+
+    <!-- APP 1 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">01</div>
+        <div class="app-meta">
+          <div class="app-name">🧾 Generador de consentimientos informados</div>
+          <div class="app-sub">La app que más tiempo ahorra — genera el documento legal correcto según el tratamiento en segundos</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Tu recepcionista pierde 15 minutos antes de cada cirugía buscando el consentimiento correcto, imprimiendo y completando datos a mano. Con esta app: ingresá el <strong>nombre del paciente + tratamiento + condición sistémica → consentimiento completo y listo para imprimir en 10 segundos</strong>. Sin buscar archivos, sin tipear el mismo texto 20 veces por semana.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app de generación de consentimientos informados
+para un consultorio odontológico.
+
+INPUTS del formulario:
+  → Nombre completo del paciente
+  → Edad y DNI
+  → Tratamiento a realizar (menú desplegable):
+     Extracción simple / Extracción muela del juicio /
+     Endodoncia / Implante / Blanqueamiento /
+     Ortodoncia / Periodoncia / Cirugía de tejidos blandos
+  → Condición sistémica relevante (diabetes / hipertensión /
+     embarazo / anticoagulantes / ninguna)
+  → País/jurisdicción (para términos legales correctos)
+
+OUTPUT: documento de consentimiento con estas secciones:
+  1. Descripción del procedimiento (lenguaje B1, sin jerga)
+  2. Objetivos y beneficios esperados
+  3. Riesgos frecuentes y raros según el tratamiento
+  4. Alternativas disponibles
+  5. Consecuencias de no realizarse el tratamiento
+  6. Declaración de comprensión y aceptación del paciente
+  7. Espacio para firma: paciente / tutor (si menor) / profesional
+
+Incluí botón "Generar PDF" y botón "Nueva consulta".</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO DE USO DIARIO</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Recepcionista abre la app</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Completa el formulario</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Consentimiento en 10 seg</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Imprime y firma</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> Esta app la armás una vez y la usan todos en el consultorio — sin que nadie sepa de IA. Calculá cuántos consentimientos generás por semana: si son 20, estás ahorrando 5 horas de trabajo administrativo repetitivo.
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 2 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">02</div>
+        <div class="app-meta">
+          <div class="app-name">📊 Analizador de presupuestos y planes de tratamiento</div>
+          <div class="app-sub">Para presentar planes integrales que el paciente entienda y acepte — con manejo de objeciones incluido</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Paciente necesita implante + periodoncia + endodoncia. El presupuesto total es intimidante. Esta app toma los tratamientos y el costo total y <strong>genera automáticamente el plan por fases priorizadas, la explicación en lenguaje simple y las 3 respuestas más efectivas a las objeciones de precio</strong> más comunes.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app de presentación de planes de tratamiento dental.
+
+INPUTS:
+  → Lista de tratamientos necesarios (texto libre)
+  → Costo total estimado (número)
+  → Principal objeción del paciente (menú):
+     "Es muy caro" / "No tengo tiempo" / "No me duele nada"
+     "Lo pienso" / "¿Es urgente?" / "Quiero una segunda opinión"
+  → Perfil del paciente: adulto joven / adulto mayor / con obra social
+
+OUTPUT en 3 secciones:
+  SECCIÓN 1 — Plan por fases:
+    Fase 1 urgente (qué no puede esperar + por qué)
+    Fase 2 importante (qué conviene hacer pronto)
+    Fase 3 opcional (estética o mejora de calidad de vida)
+
+  SECCIÓN 2 — Explicación para el paciente:
+    Sin tecnicismos. Analogías cotidianas.
+    Consecuencia de no tratar cada punto.
+
+  SECCIÓN 3 — Manejo de la objeción seleccionada:
+    3 respuestas concretas, empáticas, no defensivas.
+    Incluí una opción de "plan mínimo viable" si el costo es el problema.
+
+Botón: "Generar presentación" y "Exportar como texto".</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO — CONSULTA DE DIAGNÓSTICO</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Diagnóstico completo</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Ingresás en la app</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Plan por fases + respuestas a objeciones</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Tasa de aceptación mayor</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> La sección de manejo de objeciones es la más valiosa. No para manipular al paciente — sino para responder con datos clínicos a sus dudas legítimas. Un odontólogo que explica bien acepta más presupuestos.
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 3 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">03</div>
+        <div class="app-meta">
+          <div class="app-name">🎬 Generador de guiones para Reels clínicos</div>
+          <div class="app-sub">Para crear contenido educativo en redes sin perder horas delante de una pantalla en blanco</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Querés publicar 3 Reels por semana sobre tu especialidad pero cada vez que te sentás a escribir el guion perdés 40 minutos. Esta app toma el tema clínico, la duración y tu tono de marca y <strong>devuelve 3 guiones con hook, desarrollo y CTA</strong> — listos para grabar. Más variantes A/B para el hook de apertura.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app generadora de guiones para Reels odontológicos.
+
+INPUTS:
+  → Tema clínico (texto libre: ej. "por qué duele después de una extracción")
+  → Especialidad del odontólogo (menú): General / Ortodoncia /
+     Implantes / Estética / Periodoncia / Endodoncia / Pediatría
+  → Duración objetivo: 30s / 60s / 90s
+  → Tono: Educativo-serio / Cercano-casual / Premium-aspiracional
+  → Audiencia: Pacientes generales / Adultos con problema específico /
+     Colegas odontólogos
+
+OUTPUT por cada guion:
+  HOOK (0-3s): frase de apertura que para el scroll
+  DESARROLLO: guion con tiempo marcado (ej. [0:05] texto...)
+  CTA final (últimos 5s): acción concreta + contacto
+
+Generá 3 variaciones de guion por submit.
+Generá además 5 hooks alternativos A/B para la misma pieza.
+Botón "Generar guiones" — Botón "Copiar todo".</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO — PRODUCCIÓN DE CONTENIDO SEMANAL</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Lunes: ingresás 3 temas</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">App genera 9 guiones</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Grabás Martes y Miércoles</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">3 Reels publicados</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> Combiná esta app con Pomelli (Google Labs) para el copy de la caption y MusicFX para la música. Los tres juntos dan un sistema de producción de contenido que corre casi solo.
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 4 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">04</div>
+        <div class="app-meta">
+          <div class="app-name">📋 Generador de indicaciones post-operatorias</div>
+          <div class="app-sub">Para que el paciente salga con instrucciones claras, personalizadas y listas para WhatsApp</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Paciente de 58 años, hipertenso, tomando ácido acetilsalicílico, acaba de hacerse una extracción. Las indicaciones estándar impresas no son para él. Esta app genera las <strong>indicaciones personalizadas según el procedimiento y la condición sistémica del paciente</strong> — en lenguaje simple, listas para enviar por WhatsApp o imprimir en el momento.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app de indicaciones post-operatorias personalizadas
+para odontología.
+
+INPUTS:
+  → Procedimiento realizado (menú):
+     Extracción simple / Extracción quirúrgica /
+     Endodoncia / Implante / Periodoncia / Cirugía de tejidos /
+     Blanqueamiento / Colocación de prótesis
+  → Condición sistémica (checkboxes, múltiple):
+     Diabetes / Hipertensión / Anticoagulantes /
+     Embarazo / Inmunosuprimido / Ninguna
+  → Medicación prescripta (texto libre)
+  → Nombre del paciente
+  → Próximo turno (fecha)
+
+OUTPUT — 2 versiones simultáneas:
+  VERSION WHATSAPP:
+    Saludo personalizado + indicaciones en bullets cortos
+    Síntomas normales vs. señales de alarma
+    Número de contacto de urgencia
+    "Recordá tu próximo turno: [fecha]"
+
+  VERSION IMPRESA:
+    Formato más formal. Membrete del consultorio.
+    Secciones numeradas. Firma del profesional.
+
+Botón "Enviar por WhatsApp" — Botón "Imprimir".</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO — EGRESO DEL PACIENTE</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Fin del procedimiento</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">30 segundos en la app</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">WhatsApp enviado + hoja impresa</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Menos llamadas de urgencia</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> El 60% de las llamadas post-operatorias se deben a que el paciente no recuerda qué es normal. Indicaciones personalizadas y escritas reducen esas llamadas y aumentan la percepción de calidad del servicio.
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 5 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">05</div>
+        <div class="app-meta">
+          <div class="app-name">🩺 Asistente de diagnóstico diferencial</div>
+          <div class="app-sub">Segunda opinión instantánea para casos que no cierran — con razonamiento clínico paso a paso</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Paciente con dolor atípico que no responde al patrón habitual. Llevás 10 minutos mirando la RX sin que el cuadro cierre. Esta app toma todos los hallazgos clínicos y genera <strong>los 3 diagnósticos diferenciales más probables en orden de prioridad, con las pruebas específicas que los confirman o descartan</strong> — y las señales de alarma para derivación urgente.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app de asistencia en diagnóstico diferencial odontológico.
+
+INPUTS:
+  → Edad y sexo del paciente
+  → Motivo de consulta principal (texto libre)
+  → Localización del problema (mapa dental interactivo o texto)
+  → Tipo de dolor (menú): Espontáneo / Provocado / Persistente /
+     Pulsátil / Sordo / Irradiado / Ausente
+  → Duración: horas / días / semanas / meses
+  → Hallazgos RX (texto libre: ej. "ensanchamiento del espacio periapical")
+  → Pruebas ya realizadas (checkboxes):
+     Test frío / Test calor / Percusión / Palpación / Sondaje
+  → Resultados de pruebas (texto)
+  → Medicación sistémica actual
+  → Tratamientos dentales previos en la zona
+
+OUTPUT estructurado:
+  1. DIAGNÓSTICO MÁS PROBABLE (con % de confianza estimado)
+     → Evidencia que lo sostiene (cita hallazgos ingresados)
+     → Prueba confirmatoria recomendada
+  2. DIAGNÓSTICO ALTERNATIVO 1
+  3. DIAGNÓSTICO ALTERNATIVO 2
+  4. SEÑALES DE ALARMA — derivar hoy si...
+  5. PLAN INICIAL SUGERIDO mientras se confirma
+
+Nota legal al pie: "Este output es orientativo. La decisión clínica
+final es responsabilidad del profesional tratante."</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO — CASO CLÍNICO COMPLEJO</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Hallazgos clínicos</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Ingresás en la app</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">3 diferenciales priorizados</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Decisión fundamentada</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> Esta app no diagnostica — razona con vos. Es como un colega que escucha el caso y ordena el pensamiento clínico. La decisión siempre es tuya. Usala como herramienta de segunda revisión antes de definir el plan.
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 6 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">06</div>
+        <div class="app-meta">
+          <div class="app-name">📱 Dashboard de métricas del consultorio</div>
+          <div class="app-sub">Para entender tus números sin ser contador — qué funciona, qué no y qué hacer</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Sabés cuántos pacientes atendiste este mes pero no sabés si eso es bueno o malo, ni por qué bajó la facturación si atendiste más gente. Esta app toma tus números del mes y <strong>explica qué significan, detecta anomalías y da 3 acciones concretas para mejorar la semana siguiente</strong>. Sin planillas, sin fórmulas.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app de análisis de métricas para consultorio odontológico.
+
+INPUTS (formulario mensual):
+  → Pacientes atendidos total
+  → Consultas nuevas vs. recurrentes
+  → Tasa de cancelación (% o número)
+  → Facturación total del mes
+  → Tratamientos más realizados (lista)
+  → Presupuestos presentados vs. aceptados
+  → Nuevos pacientes por fuente (Instagram / Referido / Google / Otro)
+  → Gasto en publicidad (si aplica)
+
+OUTPUT en 3 bloques:
+  BLOQUE 1 — DIAGNÓSTICO DEL MES:
+    Qué salió bien (con dato específico)
+    Qué bajó respecto al mes anterior
+    Anomalía detectada (si existe)
+
+  BLOQUE 2 — INSIGHTS CLAVE:
+    Ticket promedio por paciente
+    Costo de adquisición por canal
+    Tasa de conversión presupuesto→tratamiento
+
+  BLOQUE 3 — 3 ACCIONES para la próxima semana:
+    Acción específica + impacto esperado + cómo medirlo
+
+Gráfico de barras simple con los 3 KPI principales.</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO — REVISIÓN MENSUAL DEL CONSULTORIO</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Último día del mes</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Ingresás tus números</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Diagnóstico + acciones</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Próximo mes con dirección</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> El número más ignorado en los consultorios es la tasa de conversión presupuesto→tratamiento. Si presentás 10 presupuestos y aceptan 3, el problema no es cuántos pacientes entraron — es la presentación del plan. Esta app te lo dice.
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 7 -->
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-num">07</div>
+        <div class="app-meta">
+          <div class="app-name">🎓 Generador de material educativo para pacientes</div>
+          <div class="app-sub">Para crear infografías, quizzes y explicaciones personalizadas por tratamiento</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="caso">
+          <div class="caso-badge">Caso clínico ODG</div>
+          <div class="caso-text">Abuela de 72 años con miedo al implante. Adolescente de 14 que no entiende para qué sirve el retenedor. Empresario de 45 que no tiene tiempo para explicaciones largas. <strong>Tres pacientes distintos, el mismo tratamiento — y necesitan explicaciones completamente diferentes</strong>. Esta app las genera en segundos según el perfil.</div>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-bar">
+            <span class="prompt-bar-label">▶ PROMPT DE CONSTRUCCIÓN — pegá esto en AI Studio</span>
+            <button class="copy-btn" onclick="cp(this)">COPIAR</button>
+          </div>
+          <div class="prompt-code">Construí una mini-app de material educativo personalizado para pacientes.
+
+INPUTS:
+  → Tratamiento a explicar (menú completo de procedimientos)
+  → Perfil del paciente (menú):
+     Adulto sin conocimiento médico / Adulto con ansiedad dental /
+     Adulto mayor / Adolescente / Padre explicando a hijo /
+     Paciente con alta educación que quiere detalle técnico
+  → Formato de output deseado (checkboxes múltiples):
+     Explicación oral (para leer en consultorio) /
+     Texto WhatsApp (para enviar antes del turno) /
+     FAQ — 5 preguntas y respuestas /
+     Quiz de comprensión (3 preguntas para verificar que entendió)
+
+RESTRICCIONES de lenguaje:
+  → Prohibido usar: extracción / taladro / dolor / cortar / agujas
+  → Obligatorio usar: analogías cotidianas
+  → Máximo nivel de complejidad: primaria completa
+
+OUTPUT: los formatos seleccionados, listos para usar.
+Botón "Copiar para WhatsApp" — Botón "Imprimir hoja".</div>
+        </div>
+        <div class="flujo">
+          <div class="flujo-label">FLUJO — EDUCACIÓN PRE Y POST TRATAMIENTO</div>
+          <div class="flujo-steps">
+            <div class="flujo-step">Identificás el perfil</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">App genera explicación</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">WhatsApp antes del turno</div>
+            <div class="flujo-arrow">→</div>
+            <div class="flujo-step">Paciente llega informado y tranquilo</div>
+          </div>
+        </div>
+        <div class="dato">
+          <strong>// DATO ODG:</strong> Un paciente informado cancela menos, acepta más los presupuestos y recomienda más. La educación no es solo ética — es el mejor marketing que existe en odontología.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /apps -->
+
+  <!-- WORKFLOW -->
+  <div class="workflow-section">
+    <div class="wf">
+      <div class="wf-eyebrow">Sistema ODG completo</div>
+      <div class="wf-title">Mi workflow real con AI Studio</div>
+      <div class="wf-sub">Cómo convertir una tarea repetitiva en una herramienta permanente del consultorio.</div>
+      <div class="wf-steps">
+        <div class="wf-step">
+          <div class="wf-step-num">PASO 01</div>
+          <div class="wf-step-tool">🔍 Identificás</div>
+          <div class="wf-step-desc">Una tarea que hacés siempre igual: consentimientos, indicaciones, guiones</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-step-num">PASO 02</div>
+          <div class="wf-step-tool">⚙️ Construís</div>
+          <div class="wf-step-desc">Pegás el prompt de construcción en AI Studio y ajustás</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-step-num">PASO 03</div>
+          <div class="wf-step-tool">🔧 Ajustás</div>
+          <div class="wf-step-desc">Refinás los inputs con 2–3 pruebas hasta que el output sea el que necesitás</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-step-num">PASO 04</div>
+          <div class="wf-step-tool">💾 Guardás</div>
+          <div class="wf-step-desc">La app queda guardada. La usás vos, tu recepcionista, tu equipo</div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-step-num">RESULTADO</div>
+          <div class="wf-step-tool">♻️ Reutilizás</div>
+          <div class="wf-step-desc">Menos trabajo repetido, más velocidad, más consistencia clínica</div>
+        </div>
+      </div>
+      <div class="wf-result">
+        Resultado: construís la herramienta una sola vez y el consultorio la usa indefinidamente. No es productividad de una sesión — es infraestructura clínica permanente.
+      </div>
+    </div>
+  </div>
+
+  <!-- LIMITACIONES -->
+  <div class="sec">
+    <div class="sec-label">Honestidad ODG</div>
+    <h2 class="sec-title">Lo que AI Studio no puede hacer</h2>
+    <p class="sec-desc">Saber los límites vale tanto como saber las posibilidades.</p>
+    <div class="limits-grid">
+      <div class="limit-card">
+        <div class="icon">🚫</div>
+        <h4>No reemplaza apps complejas</h4>
+        <p>Para software de gestión completo de historias clínicas o facturación integrada, necesitás un sistema dedicado.</p>
+      </div>
+      <div class="limit-card">
+        <div class="icon">🔧</div>
+        <h4>Requiere ajuste inicial</h4>
+        <p>La primera versión de la app rara vez es perfecta. Contá con 2–3 iteraciones para afinar los outputs.</p>
+      </div>
+      <div class="limit-card">
+        <div class="icon">⚕️</div>
+        <h4>No toma decisiones clínicas</h4>
+        <p>El diagnóstico diferencial y la decisión terapéutica siempre son del profesional. La app organiza — no decide.</p>
+      </div>
+      <div class="limit-card">
+        <div class="icon">📶</div>
+        <h4>Necesita internet</h4>
+        <p>AI Studio es 100% online. Para usarla en el consultorio necesitás conexión estable. Sin WiFi, no funciona.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <div style="display:inline-flex;align-items:center;gap:2px;margin-bottom:10px">
+    <span style="font-family:'Black Ops One',sans-serif;font-size:16px;color:#ff6b23">ODONTO</span>
+    <span style="font-family:'Black Ops One',sans-serif;font-size:16px;color:#8a7a70">-</span>
+    <span style="font-family:'Black Ops One',sans-serif;font-size:16px;color:#fff">DIGITAL</span>
+    <span style="font-family:'Black Ops One',sans-serif;font-size:16px;color:#8a7a70"> </span>
+    <span style="font-family:'Black Ops One',sans-serif;font-size:16px;color:#ffaa70">GO</span>
+  </div>
+  <p>// Google AI Studio para Odontólogos · aistudio.google.com · Herramienta gratuita de Google</p>
+</footer>
+
+<script>
+function cp(btn){
+  const code = btn.closest('.prompt-wrap').querySelector('.prompt-code').innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.textContent='✓ OK'; btn.classList.add('done');
+    setTimeout(()=>{ btn.textContent='COPIAR'; btn.classList.remove('done'); },2200);
+  });
+}
+</script>
+</body>
+</html>
